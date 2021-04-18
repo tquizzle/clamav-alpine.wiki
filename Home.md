@@ -1,43 +1,76 @@
+# ClamAV scanning Docker container based on Alpine
+
+This container allows you a very simple way to scan a mounted directory using `clamscan`.
+
+It will always update the ClamAV Database, by using the standard `freshclam` before running `clamscan`.
+If the local ClamAV Database is up-to-date, it will check and continue.
+
 ## How-To
-Using this image is fairly straightforward.
+### Usage
 
 Pay attention to `-v /path/to/scan` as this is the mounted directory that this docker image will scan.
 
-    docker run -it \
-      -v /path/to/scan:/scan:ro \
-      tquinnelly/clamav-alpine -i
+```
+docker run -it \
+  -v /path/to/scan:/scan:ro \
+  tquinnelly/clamav-alpine -i
+```
+Use `-d` instead of `-it` if you want to detach and move along.
+
+### Post-Args
+I took the liberty to include `-i` by default. You can, however, add any you desire.
+
+* `-i` - Only print infected files
+* `--log=FILE` - save scan report to FILE
+* `--database=FILE/DIR` - load virus database from FILE or load all supported db files from DIR
+* `--official-db-only[=yes/no(*)]` - only load official signatures
+* `--max-filesize=#n` - files larger than this will be skipped and assumed clean
+* `--max-scansize=#n` - the maximum amount of data to scan for each container file
+* `--leave-temps[=yes/no(*)]`- do not remove temporary files
+* `--file-list=FILE` - scan files from FILE
+* `--quiet` - only output error messages
+* `--bell` - sound bell on virus detection
+* `--cross-fs[=yes(*)/no]` - scan files and directories on other filesystems
+* `--move=DIRECTORY` - move infected files into DIRECTORY
+* `--copy=DIRECTORY` - copy infected files into DIRECTORY
+* `--bytecode-timeout=N` - set bytecode timeout (in milliseconds)
+* `--heuristic-alerts[=yes(*)/no]` - toggles heuristic alerts
+* `--alert-encrypted[=yes/no(*)]` - alert on encrypted archives and documents
+* `--nocerts` - disable authenticode certificate chain verification in PE files
+* `--disable-cache` - disable caching and cache checks for hash sums of scanned files
 
 ## Expected Output
 
-    2019-07-04T14:06:49+0000 ClamAV scanning started
-    
-    Updating ClamAV scan DB
-    ClamAV update process started at Thu Jul  4 14:06:49 2019
-    WARNING: Your ClamAV installation is OUTDATED!
-    WARNING: Local version: 0.100.3 Recommended version: 0.101.2
-    DON'T PANIC! Read https://www.clamav.net/documents/upgrading-clamav
-    Downloading main.cvd [100%]
-    main.cvd updated (version: 58, sigs: 4566249, f-level: 60, builder: sigmgr)
-    Downloading daily.cvd [100%]
-    daily.cvd updated (version: 25500, sigs: 1610180, f-level: 63, builder: raynman)
-    Downloading bytecode.cvd [100%]
-    bytecode.cvd updated (version: 328, sigs: 94, f-level: 63, builder: neo)
-    Database updated (6176523 signatures) from database.clamav.net (IP: 104.16.218.84)
-    
-    Freshclam updated the DB
-    
-    Scanning /scan
-    
-    ----------- SCAN SUMMARY -----------
-    Known viruses: 6167018
-    Engine version: 0.100.3
-    Scanned directories: 4
-    Scanned files: 4
-    Infected files: 0
-    Data scanned: 0.66 MB
-    Data read: 0.33 MB (ratio 2.00:1)
-    Time: 61.979 sec (1 m 1 s)
-    
-    2019-07-04T14:08:59+0000 ClamAV scanning finished`
+```
+# docker run -it -v /opt:/scan:ro tquinnelly/clamav-alpine -i
+
+2021-04-17T20:20:56+0000 ClamAV process starting
+
+Updating ClamAV scan DB
+ClamAV update process started at Sat Apr 17 20:20:56 2021
+daily.cld database is up-to-date (version: 26143, sigs: 3971196, f-level: 63, builder: raynman)
+main.cld database is up-to-date (version: 59, sigs: 4564902, f-level: 60, builder: sigmgr)
+bytecode.cld database is up-to-date (version: 333, sigs: 92, f-level: 63, builder: awillia2)
 
 
+Freshclam updated the DB
+
+
+ClamAV 0.103.2/26143/Sat Apr 17 11:06:39 2021
+
+Scanning /scan
+
+----------- SCAN SUMMARY -----------
+Known viruses: 8520831
+Engine version: 0.103.2
+Scanned directories: 232
+Scanned files: 5024
+Infected files: 0
+Data scanned: 53482.56 MB
+Data read: 140471.02 MB (ratio 0.38:1)
+Time: 5801.541 sec (96 m 41 s)
+Start Date: 2021:04:17 20:20:56
+End Date:   2021:04:17 21:57:37
+
+2021-04-17T21:57:38+0000 ClamAV scanning finished
+```
